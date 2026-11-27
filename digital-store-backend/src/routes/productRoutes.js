@@ -1,0 +1,2 @@
+const router=require('express').Router(); const c=require('../controllers/productController'); const auth=require('../middleware/auth');
+router.get('/product/search',c.list); router.get('/product/slug/:slug',c.getBySlug); router.get('/product/:id',c.get); router.post('/product',auth,c.create); router.put('/product/:id',auth,c.update); router.delete('/product/:id',auth,c.remove); module.exports=router;

@@ -1,0 +1,2 @@
+const router=require('express').Router(); const c=require('../controllers/categoryController'); const auth=require('../middleware/auth');
+router.get('/category/search',c.list); router.get('/category/slug/:slug',c.getBySlug); router.get('/category/:id',c.get); router.post('/category',auth,c.create); router.put('/category/:id',auth,c.update); router.delete('/category/:id',auth,c.remove); module.exports=router;

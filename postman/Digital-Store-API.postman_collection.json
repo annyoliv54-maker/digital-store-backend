@@ -1,0 +1,13 @@
+{
+  "info": { "name": "Digital Store Backend API", "description": "Requests básicas para testar cadastro, login, categorias e produtos.", "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json" },
+  "variable": [{ "key": "baseUrl", "value": "http://localhost:3333/v1" }, { "key": "token", "value": "" }, { "key": "categoryId", "value": "1" }, { "key": "productId", "value": "1" } ],
+  "item": [
+    { "name": "Health Check", "request": { "method": "GET", "url": "http://localhost:3333/health" } },
+    { "name": "Cadastrar usuário", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"firstname\": \"Ana\",\n  \"surname\": \"Silva\",\n  \"email\": \"ana@example.com\",\n  \"password\": \"SenhaSegura123\",\n  \"confirmPassword\": \"SenhaSegura123\"\n}" }, "url": "{{baseUrl}}/user" } },
+    { "name": "Login", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"email\": \"ana@example.com\",\n  \"password\": \"SenhaSegura123\"\n}" }, "url": "{{baseUrl}}/user/token" } },
+    { "name": "Listar categorias", "request": { "method": "GET", "url": "{{baseUrl}}/category/search?limit=12&page=1&use_in_menu=true" } },
+    { "name": "Criar categoria", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"name\": \"Camisetas\",\n  \"slug\": \"camisetas\",\n  \"use_in_menu\": true\n}" }, "url": "{{baseUrl}}/category" } },
+    { "name": "Pesquisar produtos", "request": { "method": "GET", "url": "{{baseUrl}}/product/search?match=tenis&limit=12&page=1" } },
+    { "name": "Criar produto", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"enabled\": true,\n  \"name\": \"Tênis de exemplo\",\n  \"slug\": \"tenis-de-exemplo\",\n  \"use_in_menu\": true,\n  \"stock\": 10,\n  \"description\": \"Produto de teste\",\n  \"price\": 150,\n  \"price_with_discount\": 120,\n  \"category_ids\": [{{categoryId}}],\n  \"images\": [],\n  \"options\": []\n}" }, "url": "{{baseUrl}}/product" } }
+  ]
+}
