@@ -1,18 +1,65 @@
-import React,{useState}from'react';import{Routes,Route,Link,useParams,useLocation}from'react-router-dom';import{Search,ShoppingBag,Heart,ArrowRight,Menu,X,Star,Plus,Minus,Truck,ShieldCheck,RefreshCw}from'lucide-react';
-const items=[
-{id:1,name:'Tênis Street Pulse',category:'Calçados',price:299.9,old:399.9,tag:'50% OFF',rating:4.8,img:'https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=900&q=85',color:'Vermelho'},
-{id:2,name:'Camiseta Essential Cotton',category:'Roupas',price:79.9,old:99.9,tag:'Oferta',rating:4.7,img:'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=900&q=85',color:'Branco'},
-{id:3,name:'Mochila Urban Everyday',category:'Acessórios',price:159.9,old:189.9,tag:'Novo',rating:4.9,img:'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=900&q=85',color:'Azul'},
-{id:4,name:'Tênis Cloud Runner',category:'Calçados',price:349.9,old:429.9,tag:'Destaque',rating:4.6,img:'https://images.unsplash.com/photo-1495555961986-6d4d1d9d9b4f?auto=format&fit=crop&w=900&q=85',color:'Cinza'},
-{id:5,name:'Jaqueta Street Wind',category:'Roupas',price:229.9,old:299.9,tag:'Novo',rating:4.8,img:'https://images.unsplash.com/photo-1551028719-00167b16eac5?auto=format&fit=crop&w=900&q=85',color:'Preto'},
-{id:6,name:'Óculos Solar Frame',category:'Acessórios',price:119.9,old:149.9,tag:'Oferta',rating:4.5,img:'https://images.unsplash.com/photo-1511499767150-a48a237f0083?auto=format&fit=crop&w=900&q=85',color:'Preto'},
-{id:7,name:'Camiseta Graphic',category:'Roupas',price:89.9,old:119.9,tag:'Popular',rating:4.7,img:'https://images.unsplash.com/photo-1503341504253-dff4815485f1?auto=format&fit=crop&w=900&q=85',color:'Preto'},
-{id:8,name:'Tênis Classic White',category:'Calçados',price:259.9,old:329.9,tag:'Best seller',rating:4.9,img:'https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&fit=crop&w=900&q=85',color:'Branco'}];const brl=n=>n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
-export default function App(){const[cart,setCart]=useState([]),[favs,setFavs]=useState([]),[search,setSearch]=useState(''),[menu,setMenu]=useState(false);const add=p=>setCart(c=>c.some(x=>x.id===p.id)?c.map(x=>x.id===p.id?{...x,qty:x.qty+1}:x):[...c,{...p,qty:1}]);const change=(id,delta)=>setCart(c=>c.map(p=>p.id===id?{...p,qty:p.qty+delta}:p).filter(p=>p.qty>0));const fav=id=>setFavs(c=>c.includes(id)?c.filter(x=>x!==id):[...c,id]);const count=cart.reduce((s,p)=>s+p.qty,0);const shown=items.filter(p=>p.name.toLowerCase().includes(search.toLowerCase()));return <><div className="promo">FRETE GRÁTIS EM COMPRAS ACIMA DE R$ 199 <span>•</span> Aproveite nossas ofertas!</div><header><Link to="/" className="brand">digital<span>store.</span></Link><nav className={menu?'nav active':'nav'}><Link to="/" onClick={()=>setMenu(false)}>Home</Link><Link to="/produtos" onClick={()=>setMenu(false)}>Produtos</Link><Link to="/produtos?categoria=Calçados" onClick={()=>setMenu(false)}>Calçados</Link><Link to="/produtos?categoria=Roupas" onClick={()=>setMenu(false)}>Roupas</Link><Link to="/produtos?categoria=Acessórios" onClick={()=>setMenu(false)}>Acessórios</Link></nav><div className="headtools"><label className="search"><Search size={16}/><input placeholder="Pesquisar produto..." value={search} onChange={e=>setSearch(e.target.value)}/></label><Link to="/carrinho" className="bag"><ShoppingBag/><b>{count}</b></Link><button className="hamb" onClick={()=>setMenu(!menu)}>{menu?<X/>:<Menu/>}</button></div></header><Routes><Route path="/" element={<Home add={add} favs={favs} toggle={fav}/>}/><Route path="/produtos" element={<Listing shown={shown} add={add} favs={favs} toggle={fav}/>}/><Route path="/produto/:id" element={<Product add={add} favs={favs} toggle={fav}/>}/><Route path="/carrinho" element={<Cart cart={cart} change={change}/>}/></Routes><Footer/></>}
-function Home({add,favs,toggle}){return <><section className="hero"><div className="herotext"><small className="kicker">COLEÇÃO 2026</small><h1>Estilo que<br/> acompanha <em>você.</em></h1><p>Descubra uma seleção de produtos que combina conforto, autenticidade e personalidade.</p><Link className="pinkbtn" to="/produtos">Explorar coleção <ArrowRight size={18}/></Link><div className="dots"><b/><i/><i/></div></div><div className="heroimg"><img src="https://images.unsplash.com/photo-1523398002811-999ca8dec234?auto=format&fit=crop&w=1500&q=90" alt="Moda urbana streetwear"/><div className="floating">NEW COLLECTION<small>ESSENTIALS / 2026</small></div></div></section><section className="section"><div className="sectionheading"><div><small className="kicker">EXPLORE</small><h2>Compre por categoria</h2></div><Link to="/produtos">Ver todas →</Link></div><div className="categories"><Category name="Calçados" img={items[0].img}/><Category name="Roupas" img={items[1].img}/><Category name="Acessórios" img={items[2].img}/></div></section><section className="section"><div className="sectionheading"><div><small className="kicker">SELEÇÃO ESPECIAL</small><h2>Favoritos da semana</h2></div><Link to="/produtos">Ver produtos →</Link></div><div className="grid">{items.slice(0,4).map(p=><Card key={p.id} p={p} add={add} isfav={favs.includes(p.id)} toggle={toggle}/>)}</div></section><section className="benefits"><div><Truck/><b>Entrega para todo Brasil</b><small>Frete grátis acima de R$ 199</small></div><div><ShieldCheck/><b>Compra segura</b><small>Seus dados protegidos</small></div><div><RefreshCw/><b>Troca fácil</b><small>Até 30 dias para trocar</small></div></section></>}
-function Category({name,img}){return <Link className="category" to={'/produtos?categoria='+encodeURIComponent(name)}><img src={img} alt={name}/><b>{name}<ArrowRight size={17}/></b></Link>}
-function Card({p,add,isfav,toggle}){return <article className="card"><Link to={'/produto/'+p.id} className="cardimg"><img src={p.img} alt={p.name}/><label>{p.tag}</label></Link><button className={'heart '+(isfav?'liked':'')} onClick={()=>toggle(p.id)} aria-label="Favoritar"><Heart size={18} fill={isfav?'currentColor':'none'}/></button><div className="cardinfo"><small className="rating"><Star size={13} fill="currentColor"/> {p.rating}</small><Link to={'/produto/'+p.id} className="pname">{p.name}</Link><div className="price"><b>{brl(p.price)}</b><s>{brl(p.old)}</s></div><button className="add" onClick={()=>add(p)}>Adicionar à sacola <Plus size={14}/></button></div></article>}
-function Listing({shown,add,favs,toggle}){const loc=useLocation(),initial=new URLSearchParams(loc.search).get('categoria'),[cat,setCat]=useState('Todas'),[sort,setSort]=useState('normal');let list=shown.filter(p=>(cat==='Todas'?(!initial||p.category===initial):p.category===cat));if(sort==='low')list=[...list].sort((a,b)=>a.price-b.price);if(sort==='high')list=[...list].sort((a,b)=>b.price-a.price);return <main className="section listing"><div className="crumb"><Link to="/">Home</Link> / Produtos</div><div className="listhead"><div><small className="kicker">NOSSA LOJA</small><h1>Produtos</h1><p>Encontre seu próximo favorito.</p></div><select value={sort} onChange={e=>setSort(e.target.value)}><option value="normal">Ordenar: Destaques</option><option value="low">Menor preço</option><option value="high">Maior preço</option></select></div><div className="listlayout"><aside className="filters"><strong>Filtrar categoria</strong>{['Todas','Calçados','Roupas','Acessórios'].map(c=><button key={c} className={cat===c?'sel':''} onClick={()=>setCat(c)}>{c}</button>)}</aside><div><small className="resultcount">{list.length} produtos</small><div className="grid">{list.map(p=><Card key={p.id} p={p} add={add} isfav={favs.includes(p.id)} toggle={toggle}/>)}</div>{!list.length&&<p>Não encontramos produtos para este filtro.</p>}</div></div></main>}
-function Product({add,favs,toggle}){const{id}=useParams(),p=items.find(x=>x.id===Number(id)),[qty,setQty]=useState(1);if(!p)return <main className="section"><h2>Produto não encontrado</h2><Link to="/produtos">Voltar para loja</Link></main>;return <main className="section detail"><div className="crumb"><Link to="/">Home</Link> / <Link to="/produtos">Produtos</Link> / {p.name}</div><div className="detailcols"><div className="detailpic"><img src={p.img} alt={p.name}/></div><div className="details"><small className="kicker">{p.category.toUpperCase()}</small><h1>{p.name}</h1><div className="rating"><Star size={14} fill="currentColor"/> {p.rating} <span>• avaliações de clientes</span></div><div className="detailprice">{brl(p.price)} <s>{brl(p.old)}</s></div><p>Um essencial para o seu dia a dia. Design versátil, conforto e estilo para compor combinações que têm tudo a ver com você.</p><div className="colorlabel">Cor selecionada <b>{p.color}</b></div><div className="colorcircle"/><div className="qty"><button onClick={()=>setQty(Math.max(1,qty-1))}><Minus size={16}/></button>{qty}<button onClick={()=>setQty(qty+1)}><Plus size={16}/></button></div><button className="pinkbtn full" onClick={()=>{for(let i=0;i<qty;i++)add(p)}}>Adicionar à sacola <ShoppingBag size={17}/></button><button className="wishbtn full" onClick={()=>toggle(p.id)}><Heart size={17} fill={favs.includes(p.id)?'currentColor':'none'}/>{favs.includes(p.id)?'Favorito':'Adicionar aos favoritos'}</button><div className="perks"><p><Truck/> Frete grátis acima de R$ 199</p><p><RefreshCw/> Trocas facilitadas em até 30 dias</p></div></div></div></main>}
-function Cart({cart,change}){const total=cart.reduce((sum,p)=>sum+p.price*p.qty,0);return <main className="section cart"><small className="kicker">SUA COMPRA</small><h1>Minha sacola</h1>{cart.length===0?<div className="empty"><ShoppingBag size={42}/><h2>Sua sacola está vazia</h2><p>Explore a loja e encontre seu novo favorito.</p><Link to="/produtos" className="pinkbtn">Explorar produtos <ArrowRight/></Link></div>:<div className="cartlayout"><div className="cartitems">{cart.map(p=><div className="cartitem" key={p.id}><img src={p.img} alt={p.name}/><div className="cartiteminfo"><b>{p.name}</b><small>{p.color} · {p.category}</small><b>{brl(p.price)}</b><div className="qty"><button onClick={()=>change(p.id,-1)}><Minus size={15}/></button>{p.qty}<button onClick={()=>change(p.id,1)}><Plus size={15}/></button></div></div><button className="remove" onClick={()=>{for(let i=0;i<p.qty;i++)change(p.id,-1)}}>Excluir</button></div>)}</div><aside className="summary"><h3>Resumo do pedido</h3><p><span>Subtotal</span><b>{brl(total)}</b></p><p><span>Frete</span><b>{total>=199?'Grátis':'A calcular'}</b></p><hr/><p className="grand"><span>Total</span><b>{brl(total)}</b></p><button className="pinkbtn full" onClick={()=>alert('Checkout demonstrativo: integração de pagamento não conectada.')}>Finalizar compra <ArrowRight/></button><small className="checkoutnote">Checkout demonstrativo — pagamento não conectado.</small></aside></div>}</main>}
-function Footer(){return <footer><div className="footercols"><div><Link className="brand footbrand" to="/">digital<span>store.</span></Link><p>Seu estilo. Sua escolha.<br/>Sua Digital Store.</p></div><div><h4>Explore</h4><Link to="/">Home</Link><Link to="/produtos">Todos os produtos</Link></div><div><h4>Categorias</h4><Link to="/produtos?categoria=Calçados">Calçados</Link><Link to="/produtos?categoria=Roupas">Roupas</Link><Link to="/produtos?categoria=Acessórios">Acessórios</Link></div><div><h4>Atendimento</h4><span>Seg–Sex, 9h às 18h</span><span>contato@digitalstore.com</span></div></div><div className="footbottom"><span>© 2026 Digital Store · Projeto acadêmico</span><span>Feito com React ✦</span></div></footer>}
+
+import { useState } from 'react';
+import { Route, Routes, useNavigate } from 'react-router-dom';
+import { Search, X } from 'lucide-react';
+import Header from './components/Header';
+import Footer from './components/Footer';
+import Home from './pages/Home';
+import Products from './pages/Products';
+import ProductDetail from './pages/ProductDetail';
+import Cart from './pages/Cart';
+
+export default function App() {
+  const navigate = useNavigate();
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [query, setQuery] = useState('');
+
+  function submitSearch(event) {
+    event.preventDefault();
+    const term = query.trim();
+    navigate(term ? `/products?q=${encodeURIComponent(term)}` : '/products');
+    setSearchOpen(false);
+  }
+
+  return (
+    <>
+      <Header onSearch={() => setSearchOpen(open => !open)} />
+
+      {searchOpen && (
+        <form className="search-panel wrap" onSubmit={submitSearch}>
+          <Search size={19} />
+          <input
+            autoFocus
+            value={query}
+            onChange={event => setQuery(event.target.value)}
+            placeholder="O que você está procurando?"
+            aria-label="Buscar produtos"
+          />
+          <button type="submit">Buscar</button>
+          <button
+            type="button"
+            onClick={() => setSearchOpen(false)}
+            aria-label="Fechar busca"
+          >
+            <X size={19} />
+          </button>
+        </form>
+      )}
+
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/products" element={<Products />} />
+        <Route path="/product/:slug" element={<ProductDetail />} />
+        <Route path="/cart" element={<Cart />} />
+        <Route path="*" element={
+          <main className="wrap not-found">
+            <h1>Página não encontrada</h1>
+            <a href="/" className="text-link">Voltar à página inicial</a>
+          </main>
+        } />
+      </Routes>
+
+      <Footer />
+    </>
+  );
+}
